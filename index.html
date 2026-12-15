@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>¡Feliz Cumpleaños, Daniel Alejandro!</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --accent: #f59e0b;
+      --accent-glow: rgba(245, 158, 11, 0.35);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+
+    body {
+      background: radial-gradient(circle at top, #1e293b 0%, var(--bg) 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-x: hidden;
+    }
+
+    .container { width: 100%; max-width: 420px; text-align: center; position: relative; z-index: 2; }
+
+    .badge {
+      display: inline-block;
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      letter-spacing: 0.8px;
+    }
+
+    h1 { font-size: 1.65rem; margin-bottom: 8px; line-height: 1.25; }
+    .subtitle { color: var(--muted); font-size: 0.92rem; margin-bottom: 22px; line-height: 1.5; }
+
+    .giftcard {
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 20px;
+      padding: 26px 22px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5), 0 0 25px var(--accent-glow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding-bottom: 10px;
+    }
+
+    .scratch-wrapper {
+      position: relative;
+      width: 100%;
+      height: 135px;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #0b1120;
+      border: 1px dashed rgba(245, 158, 11, 0.6);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 18px;
+      user-select: none;
+    }
+
+    .prize-label { font-size: 0.75rem; text-transform: uppercase; color: var(--muted); letter-spacing: 1px; }
+    .prize-amount { font-size: 2.4rem; font-weight: 800; color: var(--accent); margin: 4px 0; }
+    .prize-note { font-size: 0.82rem; color: #cbd5e1; }
+
+    canvas#scratchCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    .message-box {
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 12px;
+      padding: 16px;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: #e2e8f0;
+      text-align: left;
+    }
+
+    .signature {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 0.85rem;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .btn-reveal {
+      margin-top: 16px;
+      background: transparent;
+      border: 1px solid var(--muted);
+      color: var(--muted);
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    canvas#confettiCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confettiCanvas"></canvas>
+
+  <div class="container">
+    <span class="badge">VALE DIGITAL DE CUMPLEAÑOS</span>
+    <h1>¡Feliz Cumpleaños,<br />Daniel Alejandro Leal Acuña!</h1>
+    <p class="subtitle">Desliza tu dedo sobre el cuadro dorado para descubrir el regalo que te preparamos.</p>
+
+    <div class="giftcard">
+      <div class="card-header">
+        <span>VALE CANJEABLE</span>
+        <span>USO LIBRE</span>
+      </div>
+
+      <div class="scratch-wrapper" id="scratchWrapper">
+        <span class="prize-label">VÁLIDO POR</span>
+        <div class="prize-amount">₡20,000</div>
+        <div class="prize-note">Canjeable directamente con tus papás</div>
+        <canvas id="scratchCanvas"></canvas>
+      </div>
+
+      <div class="message-box">
+        <strong>¡Muchas felicidades en tu día!</strong><br />
+        Este vale es tuyo para que lo disfrutes y lo gastes en lo que más quieras o necesites. Solo muéstranos esta pantalla para hacerlo efectivo.
+        <div class="signature">Con mucho cariño, tus papás ❤️</div>
+      </div>
+    </div>
+
+    <button class="btn-reveal" id="revealBtn">Tocar aquí si no puedes raspar</button>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('scratchCanvas');
+    const ctx = canvas.getContext('2d');
+    const wrapper = document.getElementById('scratchWrapper');
+    const revealBtn = document.getElementById('revealBtn');
+
+    let isDrawing = false;
+    let revealed = false;
+
+    function initCanvas() {
+      canvas.width = wrapper.offsetWidth;
+      canvas.height = wrapper.offsetHeight;
+      const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+      grad.addColorStop(0, '#f59e0b');
+      grad.addColorStop(1, '#d97706');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 15px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('✨ RASPA AQUÍ PARA VER TU REGALO ✨', canvas.width / 2, canvas.height / 2);
+    }
+
+    function launchConfetti() {
+      if (revealed) return;
+      revealed = true;
+      const c = document.getElementById('confettiCanvas');
+      const cx = c.getContext('2d');
+      c.width = window.innerWidth;
+      c.height = window.innerHeight;
+      const colors = ['#f59e0b', '#38bdf8', '#4ade80', '#f472b6', '#ffffff'];
+      const pieces = Array.from({ length: 90 }, () => ({
+        x: Math.random() * c.width,
+        y: Math.random() * c.height - c.height,
+        r: Math.random() * 6 + 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        speed: Math.random() * 3 + 2
+      }));
+
+      function draw() {
+        cx.clearRect(0, 0, c.width, c.height);
+        pieces.forEach(p => {
+          cx.fillStyle = p.color;
+          cx.fillRect(p.x, p.y, p.r, p.r * 1.4);
+          p.y += p.speed;
+        });
+        if (pieces.some(p => p.y < c.height)) requestAnimationFrame(draw);
+      }
+      draw();
+    }
+
+    function scratch(x, y) {
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.beginPath();
+      ctx.arc(x, y, 26, 0, Math.PI * 2);
+      ctx.fill();
+      launchConfetti();
+    }
+
+    function getCoords(e) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return { x: clientX - rect.left, y: clientY - rect.top };
+    }
+
+    canvas.addEventListener('mousedown', (e) => { isDrawing = true; const {x, y} = getCoords(e); scratch(x, y); });
+    canvas.addEventListener('mousemove', (e) => { if (!isDrawing) return; const {x, y} = getCoords(e); scratch(x, y); });
+    window.addEventListener('mouseup', () => { isDrawing = false; });
+
+    canvas.addEventListener('touchstart', (e) => { isDrawing = true; const {x, y} = getCoords(e); scratch(x, y); }, { passive: true });
+    canvas.addEventListener('touchmove', (e) => { if (!isDrawing) return; const {x, y} = getCoords(e); scratch(x, y); }, { passive: true });
+    canvas.addEventListener('touchend', () => { isDrawing = false; });
+
+    revealBtn.addEventListener('click', () => {
+      launchConfetti();
+      canvas.style.transition = 'opacity 0.4s ease';
+      canvas.style.opacity = '0';
+      setTimeout(() => canvas.remove(), 400);
+    });
+
+    window.addEventListener('resize', initCanvas);
+    initCanvas();
+  </script>
+</body>
+</html>
